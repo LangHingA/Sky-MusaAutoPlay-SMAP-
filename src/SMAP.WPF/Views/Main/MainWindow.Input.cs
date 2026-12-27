@@ -79,7 +79,16 @@ public partial class MainWindow
     internal void InitializeInputRouting(IShortcutRegistrar? registrar=null,IKeyboardObserver? observer=null)
     {
         _shortcuts.Settings=_inputs.Functions.ToList();_shortcuts.PerformanceKeys=_inputs.AllPerformanceKeys(_player.Vk).ToHashSet();_registrations=new(registrar??new Registrar(_hwnd));
-        try{_registrations.Apply(_shortcuts.Settings,tolerateConflicts:true);}
+        try
+        {
+            var conflicts=_registrations.Apply(_shortcuts.Settings,tolerateConflicts:true);
+            if(conflicts.Count>0)
+            {
+                var keys=string.Join(Lang.Current==AppLang.En?", ":"、",conflicts.Select(c=>InputSettingsWindow.Chord(c)));
+                Logger.Warn($"全局快捷键已被占用: {keys}");
+                ShowToast(string.Format(Lang.S("map.shortcutsInUse"),keys));
+            }
+        }
         catch(Exception error){Logger.Exception("快捷键注册失败",error);ShowToast(Lang.S("map.applyFailed"));}
         try{_observer=observer??new GlobalKeyboardObserver();_observer.Key+=ObservedInput;_observer.Overflow+=InputOverflow;}
         catch(Exception error){Logger.Exception("键盘监听启动失败",error);ShowToast(Lang.S("map.applyFailed"));}

@@ -16,6 +16,7 @@ public class VersionUiIntegrationTests(ITestOutputHelper output)
     [InlineData("localization","VERSION_TRACK_LOCALIZATION dialogs=12;languages=4;identities=preserved")]
     [InlineData("editor-fixes","EDITOR_FIXES layouts=12;overview=cache;keys=polyphonic;menus=bounded")]
     [InlineData("library-practice","LIBRARY_PRACTICE sort=mouse-up;initial_follow=True;repeat=ignored;wrong_key=ignored")]
+    [InlineData("shortcut-conflicts","SHORTCUT_CONFLICTS startup=1;repeat=0;recovered=8")]
     [InlineData("registration-rollback","REGISTRATION_ROLLBACK native_error=1409;previous=retained;released=True")]
     [InlineData("choice-reuse","CHOICE_REUSE independent=True;selection=True;reopen=True;cleanup=True")]
     [InlineData("choice-layout","CHOICE_LAYOUT themes=3;languages=4;widths=2;aligned=True")]

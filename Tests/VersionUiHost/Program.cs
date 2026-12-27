@@ -25,7 +25,12 @@ static class Program
     sealed class Registrar:IShortcutRegistrar
     {
         internal readonly Dictionary<int,ShortcutChord> Active=new();
-        public bool Register(int id,ShortcutChord chord)=>Active.TryAdd(id,chord);
+        internal bool OccupyF5F6;
+        public bool Register(int id,ShortcutChord chord)
+        {
+            if(OccupyF5F6 && chord.Key is 0x74 or 0x75)throw new System.ComponentModel.Win32Exception(1409);
+            return Active.TryAdd(id,chord);
+        }
         public bool Unregister(int id)=>Active.Remove(id);
     }
     sealed class Observer(bool fail=false):IKeyboardObserver
@@ -53,6 +58,7 @@ static class Program
             else if(args.Contains("localization"))TrackLocalization();
             else if(args.Contains("editor-fixes"))EditorFixes(args.Length>1?args[1]:null);
             else if(args.Contains("library-practice"))LibraryPractice();
+            else if(args.Contains("shortcut-conflicts"))ShortcutConflicts();
             else if(args.Contains("registration-rollback"))RegistrationRollback();
             else if(args.Contains("choice-reuse"))ChoiceReuse();
             else if(args.Contains("choice-layout"))ChoiceLayout(args.Length>1?args[1]:null);
@@ -1306,6 +1312,28 @@ static class Program
             window.Close();Pump();Check(!popup.IsOpen,"Owner close left the choice popup open");
         }
         Console.WriteLine("CHOICE_REUSE independent=True;selection=True;reopen=True;cleanup=True");
+    }
+    static void ShortcutConflicts()
+    {
+        Lang.Set(AppLang.ZhCN,false);
+        var registrar=new Registrar{OccupyF5F6=true};
+        var main=CreateMain(registrar,new Observer());
+        var toast=(TextBlock)main.FindName("ToastText");
+        Check(toast.Text=="F5、F6 已被其他程序占用"&&registrar.Active.Count==6,"Missing startup conflict list");
+        toast.Text="";
+        void Resume()
+        {
+            ((ShortcutRegistrations)Field(main,"_registrations")!).Apply(ShortcutRules.Defaults(),true);
+            typeof(MainWindow).GetField("_textInputSuspended",Private)!.SetValue(main,true);
+            Call(main,"RefreshShortcutFocus");
+        }
+        Resume();
+        Check(toast.Text==""&&registrar.Active.Count==6,"Focus return repeated the conflict warning");
+        registrar.OccupyF5F6=false;
+        Resume();
+        Check(toast.Text==""&&registrar.Active.Count==8,"Released shortcuts did not recover silently");
+        main.Close();Pump();
+        Console.WriteLine("SHORTCUT_CONFLICTS startup=1;repeat=0;recovered=8");
     }
     static void RegistrationRollback()
     {

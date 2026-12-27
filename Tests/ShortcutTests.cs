@@ -11,12 +11,16 @@ public class ShortcutTests
     {
         var r = new Registrar { FailKey = 0x74, NativeError = nativeError };
         using var registrations = new ShortcutRegistrations(r);
-        Assert.Throws<AggregateException>(() => registrations.Apply(ShortcutRules.Defaults(), tolerateConflicts:true));
+        var conflicts = registrations.Apply(ShortcutRules.Defaults(), tolerateConflicts:true);
+        Assert.Equal(new ShortcutChord(0x74), Assert.Single(conflicts));
         Assert.Equal(7, r.Active.Count);
         Assert.Contains(new ShortcutChord(0x70), registrations.Registered.Keys);
         Assert.Contains(new ShortcutChord(0x27), registrations.Registered.Keys);
-        r.FailKey = null;
+        registrations.Apply(ShortcutRules.Defaults(), true, true);
         registrations.Apply(ShortcutRules.Defaults(), tolerateConflicts:true);
+        Assert.Equal(7, r.Active.Count);
+        r.FailKey = null;
+        Assert.Empty(registrations.Apply(ShortcutRules.Defaults(), tolerateConflicts:true));
         Assert.Equal(8, r.Active.Count);
         registrations.Apply(ShortcutRules.Defaults(), true, true);
         Assert.Empty(r.Active);

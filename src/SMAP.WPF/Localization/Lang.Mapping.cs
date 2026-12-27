@@ -59,6 +59,7 @@ public static partial class Lang
         Add("DuplicateShortcut","作用范围重叠，快捷键重复。","作用範圍重疊，快捷鍵重複。","Duplicate shortcut in overlapping scopes.","重複する適用範囲でショートカットが重複しています。");
         Add("PerformanceKeyConflict","与演奏键冲突。","與演奏鍵衝突。","Conflicts with a performance key.","演奏キーと競合しています。");
         Add("ReservedShortcut","此组合为系统保留或不能安全注册。","此組合為系統保留或不能安全註冊。","System reserved or unsafe combination.","システム予約済みまたは安全に登録できないキーです。");
+        Add("shortcutsInUse","{0} 已被其他程序占用","{0} 已被其他程式佔用","Another application is using {0}.","{0} は他のアプリで使用中です。");
         Add("applyFailed","应用失败，原配置继续保留；请查看错误详情。","套用失敗，原配置繼續保留；請查看錯誤詳情。","Apply failed. Previous configuration retained; check error details.","適用に失敗。元の設定を保持しました。詳細を確認してください。");
         Add("rollbackFailed","快捷键恢复未完成，部分绑定可能暂不可用。请查看详情并重新应用配置。","快捷鍵恢復未完成，部分綁定可能暫時無法使用。請查看詳情並重新套用設定。","Shortcut recovery failed. Some bindings may be unavailable. Check details and reapply.","ショートカットの復元に失敗。一部の割当が利用できない可能性があります。詳細を確認し再適用してください。");
     }
