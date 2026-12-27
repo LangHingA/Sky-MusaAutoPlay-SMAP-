@@ -34,8 +34,10 @@ public static class G2Geometry
         context.LineTo(origin, true, false);
         if (radius <= 0) return;
         // Each join has matching tangent and curvature; curvature at the straight edges is zero.
-        context.BezierTo(At(.28, 0), At(.64, 0), At(.82, .18), true, false);
-        context.BezierTo(At(1, .36), At(1, .72), At(1, 1), true, false);
+        // Meet at the circular 45-degree point and mirror the controls across the diagonal.
+        const double diagonal = .7071067811865476;
+        context.BezierTo(At(.07, 0), At(.41, 0), At(diagonal, 1 - diagonal), true, false);
+        context.BezierTo(At(1, .59), At(1, .93), At(1, 1), true, false);
     }
 
     public static Geometry Create(Rect bounds, double radiusX, double radiusY)

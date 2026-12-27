@@ -13,6 +13,23 @@ namespace SMAP.Tests;
 
 public sealed class G2PresentationTests
 {
+    [Theory]
+    [InlineData(320, 40, 8)]
+    [InlineData(1000, 640, 21)]
+    [InlineData(48, 26, 13)]
+    [InlineData(52, 52, 26)]
+    public void ContinuousCornersFollowTheRequestedRoundProfile(double width, double height, double radius)
+    {
+        var geometry = G2Geometry.Create(new Rect(0, 0, width, height), new CornerRadius(radius));
+        for (int angle = 5; angle < 90; angle += 5)
+        {
+            double radians = angle * Math.PI / 180;
+            Point Sample(double distance) => new(radius - distance * Math.Cos(radians), radius - distance * Math.Sin(radians));
+            Assert.False(geometry.FillContains(Sample(radius * 1.02), 0.001, ToleranceType.Absolute));
+            Assert.True(geometry.FillContains(Sample(radius * 0.98), 0.001, ToleranceType.Absolute));
+        }
+    }
+
     [Fact]
     public void ContinuousCornersStayInsideBoundsAndExcludeTheOuterCorner()
     {
