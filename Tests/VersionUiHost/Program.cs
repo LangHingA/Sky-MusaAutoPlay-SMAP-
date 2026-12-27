@@ -555,6 +555,14 @@ static class Program
             void Settle(){Until(()=>!Running());Pump();}
             void Open()=>Call(main,"OpenEditor",new object[]{null!});
             void Back()=>back.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            void CheckDot()
+            {
+                var shape=(G2Rectangle)back.Template.FindName("MorphShape",back);
+                Check(shape.RenderSize==new Size(14,14),$"Returned caption dot clipped from {shape.RenderSize}");
+                var geometry=shape.RenderedGeometry;
+                Check(geometry.FillContains(new Point(7,7))&&!geometry.FillContains(new Point(1,1))&&!geometry.FillContains(new Point(13,1))
+                    &&!geometry.FillContains(new Point(1,13))&&!geometry.FillContains(new Point(13,13)),"Returned caption dot lost rounded corners");
+            }
             Check(back.ActualWidth==14&&back.ActualHeight==14&&!back.IsHitTestVisible,"Homepage dot did not start as the noninteractive original circle");
             Open();Pump();Check(Running()&&layer.IsVisible&&oldImage.Source!=null&&newImage.Source!=null,"Transition did not cache both page states");
             var widths=new List<double>();var opacity=new List<double>();var overlaps=new List<bool>();
@@ -597,9 +605,11 @@ static class Program
             Open();Pump();Settle();Check(editors.Count==1&&host.IsVisible&&back.ActualWidth>14&&!layer.IsVisible,"Stale close completion hid rapid reopen");
             Check(oldImage.Source==null&&newImage.Source==null,"Rapid reopen retained page bitmaps");
             Back();Pump();Settle();Check(!host.IsVisible&&back.ActualWidth==14&&back.ActualHeight==14&&!back.IsHitTestVisible,"Return did not restore original dot");
+            CheckDot();
             Open();Pump();main.Width=1120;Pump();Check(!Running()&&!layer.IsVisible&&host.IsVisible,"Resize left a stretched transition or invisible live page");
             var editor=editors.Single();((EditorViewPreferences)Field(editor,"_view")!).ReduceMotion=true;
             Back();Pump();Check(!Running()&&!layer.IsVisible&&back.ActualWidth==14&&oldImage.Source==null,"Reduced motion still animated or retained snapshots");
+            CheckDot();
             Open();Pump();main.Close();Pump();Check(!main.IsVisible&&!Running()&&oldImage.Source==null&&newImage.Source==null,"Closing main retained transition timer/cache");
         }
         var unshown=new MainWindow(true);unshown.Close();Check(!unshown.IsVisible,"Closing unshown main required an applied caption template");

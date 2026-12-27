@@ -10,6 +10,9 @@ public sealed class G2Rectangle : Shape
     public static readonly DependencyProperty RadiusYProperty = DependencyProperty.Register(nameof(RadiusY), typeof(double), typeof(G2Rectangle), new FrameworkPropertyMetadata(0d, FrameworkPropertyMetadataOptions.AffectsRender));
     public double RadiusX { get => (double)GetValue(RadiusXProperty); set => SetValue(RadiusXProperty, value); }
     public double RadiusY { get => (double)GetValue(RadiusYProperty); set => SetValue(RadiusYProperty, value); }
+    // The parent supplies the animated size. Measuring the previous geometry would prevent shrinking.
+    protected override Size MeasureOverride(Size constraint) => new Size();
+
     protected override Geometry DefiningGeometry
     {
         get
