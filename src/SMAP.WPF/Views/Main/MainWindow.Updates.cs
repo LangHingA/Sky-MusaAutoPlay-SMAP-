@@ -40,9 +40,34 @@ public partial class MainWindow
         _deltaUpdates.Ready += ShowUpdateReady;
         Activated += (_, _) => { if (_deltaUpdates.State == DeltaUpdateState.Ready) ShowUpdateReady(); };
     }
+    void RefreshBackupButton()
+    {
+        bool exists = !_verificationMode && Updates.ProgramBackup.Exists(AppContext.BaseDirectory);
+        DeleteBackupBtn.Content = Lang.Update(exists ? "deleteBackup" : "noBackup");
+        DeleteBackupBtn.IsEnabled = exists;
+    }
+
+    async void DeleteBackup_Click(object sender, RoutedEventArgs e)
+    {
+        if (_verificationMode || !MsgBox.Confirm(this, Lang.Update("deleteBackupConfirm"), Lang.Update("deleteBackup"))) return;
+        DeleteBackupBtn.IsEnabled = false;
+        try
+        {
+            await Task.Run(() => Updates.ProgramBackup.Delete(AppContext.BaseDirectory));
+            ShowToast(Lang.Update("backupDeleted"));
+        }
+        catch (Exception error)
+        {
+            Logger.Exception("删除更新备份失败", error);
+            ShowToast(Lang.Update("backupError"));
+        }
+        finally { RefreshBackupButton(); }
+    }
+
     void RefreshUpdateControls()
     {
         if (_deltaUpdates == null) return;
+        RefreshBackupButton();
         _refreshingUpdateControls = true;
         try
         {

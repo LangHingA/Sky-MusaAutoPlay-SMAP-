@@ -4,6 +4,11 @@ public static partial class Lang
 {
     static readonly Dictionary<string, string[]> UpdateText = new()
     {
+        ["deleteBackup"] = ["删除上一版备份", "刪除上一版備份", "Delete previous version backup", "前のバージョンのバックアップを削除"],
+        ["noBackup"] = ["暂无上一版备份", "暫無上一版備份", "No previous version backup", "前のバージョンのバックアップはありません"],
+        ["deleteBackupConfirm"] = ["删除后将无法使用此备份恢复上一版。歌曲、工程和设置不受影响。确定删除？", "刪除後將無法使用此備份還原上一版。歌曲、專案和設定不受影響。確定刪除？", "You will lose this local backup of the previous version. Songs, projects and settings are unaffected. Delete it?", "削除すると、このバックアップから前のバージョンに戻せなくなります。曲、プロジェクト、設定には影響しません。削除しますか？"],
+        ["backupDeleted"] = ["已删除上一版备份", "已刪除上一版備份", "Previous version backup deleted", "バックアップを削除しました"],
+        ["backupError"] = ["无法删除备份，请查看日志", "無法刪除備份，請查看日誌", "Could not delete backup. Check the log.", "削除できません。ログを確認してください"],
         ["title"] = ["下载与更新", "下載與更新", "Downloads & updates", "ダウンロードと更新"],
         ["idle"] = ["自动检查更新", "自動檢查更新", "Check for updates automatically", "更新を自動確認"],
         ["checking"] = ["正在检查更新…", "正在檢查更新…", "Checking for updates…", "更新を確認中…"],

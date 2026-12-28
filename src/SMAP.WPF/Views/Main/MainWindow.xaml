@@ -967,6 +967,7 @@
                             <Run x:Name="AboutRepoRun" Text="软件仓库: "/><Hyperlink NavigateUri="https://github.com/langhinga/Sky-MusaAutoPlay-SMAP-" RequestNavigate="Repo_Nav"><Run Text="github.com/langhinga/Sky-MusaAutoPlay-SMAP-"/></Hyperlink>
                         </TextBlock>
                         <local:UpdateSettingsPane x:Name="UpdatePane" Margin="0,10,0,14"/>
+                        <Button x:Name="DeleteBackupBtn" Height="40" Style="{StaticResource NeutralBtn}" Click="DeleteBackup_Click" IsEnabled="False"/>
                         <!-- 按键绑定网格: 仅点"绑定"后显示 -->
                         <StackPanel x:Name="SettingsBindArea" Visibility="Collapsed">
                             <g2:G2Border Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource ListBorder}" BorderThickness="1" CornerRadius="10" Padding="14" HorizontalAlignment="Left">

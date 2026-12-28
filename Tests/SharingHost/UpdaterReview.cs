@@ -28,6 +28,9 @@ static partial class Program
             var combo = (ComboBox)main.FindName("SetUpdateChannelCombo");
             var choice = (JoinedChoiceButton)main.FindName("SetUpdateChannelChoice");
             var fallback = (Button)main.FindName("SetUpdateBtn");
+            var backup = (Button)main.FindName("DeleteBackupBtn");
+            Check("UPDATE-BACKUP-EMPTY-" + id, backup.IsVisible && !backup.IsEnabled
+                && Equals(backup.Content, Lang.Update("noBackup")) && backup.ActualHeight > 0);
             var host = (ContentControl)main.FindName("UpdateActionHost");
             var delta = (Button)host.Content;
             Size? previous = null;

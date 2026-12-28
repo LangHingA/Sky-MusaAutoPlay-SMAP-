@@ -1952,6 +1952,7 @@ public partial class MainWindow : Window
         Slide(MidSlide, 0, SettingsShift); Fade(MidContent, 1, 0);
         Slide(RightSlide, 0, SettingsShift); Fade(RightContent, 1, 0);
         // 设置: 从上方下移进入 + 淡入
+        RefreshBackupButton();
         SettingsPanel.Visibility = Visibility.Visible;
         Slide(SettingsSlide, -SettingsShift, 0); Fade(SettingsPanel, 0, 1);
     }
