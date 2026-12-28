@@ -227,7 +227,7 @@ public partial class MainWindow : Window
         SetPitchResetBtn.Content = Lang.S("set.pitchReset");
         SetSoftInfoTitle.Text = Lang.S("set.softinfo");
         AboutNameTx.Text = Lang.S("about.name");
-        AboutVersion.Text = $"{Lang.S("about.version")}: v{UpdateChecker.AppVersion}-WPF";
+        AboutVersion.Text = $"{Lang.S("about.version")}: v{UpdateChecker.DisplayVersion}-WPF";
         AboutAuthorTx.Text = $"{Lang.S("about.author")}: langhinga";
         AboutRepoRun.Text = $"{Lang.S("about.repo")}: ";
 
@@ -2001,7 +2001,7 @@ public partial class MainWindow : Window
         SetWaitBox.Text = CountdownBox.Text;
         SetUiCombo.SelectedIndex = ScaleIndex(_uiScale);
         SetFontCombo.SelectedIndex = ScaleIndex(_fontScale);
-        AboutVersion.Text = $"软件版本: v{UpdateChecker.AppVersion}-WPF";
+        AboutVersion.Text = $"软件版本: v{UpdateChecker.DisplayVersion}-WPF";
     }
 
     void SetLangCombo_Changed(object sender, SelectionChangedEventArgs e)

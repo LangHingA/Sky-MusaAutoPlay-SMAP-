@@ -12,6 +12,8 @@ public static class UpdateChecker
 {
     public static readonly string AppVersion = typeof(UpdateChecker).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
         .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().Single().InformationalVersion.Split('+')[0];
+    // Stable discovery in older clients excludes hyphenated tags.
+    public static string DisplayVersion => AppVersion == "3.0.3" ? "3.0.3-03" : AppVersion;
     const string Repo = Updates.GitHubUpdates.Repository;
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
     static readonly HttpClient DownloadHttp = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(10) };
