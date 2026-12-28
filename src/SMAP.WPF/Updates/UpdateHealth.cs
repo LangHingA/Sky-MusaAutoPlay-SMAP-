@@ -17,6 +17,13 @@ public static class UpdateHealth
             || !Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar).Equals(journal.Root, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Update launch version mismatch.");
         string ready = Path.Combine(recovery, "launch-" + nonce + ".ready"); UpdateFormat.RejectLinks(ready);
-        using var output = new FileStream(ready, FileMode.CreateNew); output.Write(Encoding.UTF8.GetBytes(manifest.ReleaseId.ToString())); output.Flush(true);
+        // Publish only after closing the file so the worker can immediately move the recovery directory.
+        string temp = ready + ".tmp";
+        using (var output = new FileStream(temp, FileMode.CreateNew))
+        {
+            output.Write(Encoding.UTF8.GetBytes(manifest.ReleaseId.ToString()));
+            output.Flush(true);
+        }
+        File.Move(temp, ready);
     }
 }

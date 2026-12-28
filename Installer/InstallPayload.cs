@@ -46,8 +46,7 @@ internal static class InstallPayload
         CheckLinks(root, updateLock); CheckLinks(root, runningLock);
         using var gate = new FileStream(updateLock, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         using var running = new FileStream(runningLock, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        string parent = Path.GetDirectoryName(root)!; Directory.CreateDirectory(parent);
-        string staging = Path.Combine(parent, ".smap-install-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(staging);
+        string staging = Path.Combine(root, ".smap-install-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(staging);
         var replaced = new List<(string destination, string? backup)>(); var obsoletePaths = new List<string>(); bool retainRecovery = false;
         try
         {
@@ -87,10 +86,9 @@ internal static class InstallPayload
                 if (!item.song) replaced.Add((item.destination, backup));
                 progress?.Invoke(++done * 100 / entries.Count, "解压: " + item.relative);
             }
-            if (replaced.Any(x => x.backup != null && !names.Contains(Path.GetRelativePath(root, x.destination).Replace('\\', '/'))))
-            {
-                string archive = staging + "-legacy"; Directory.Move(staging, archive); retainRecovery = true;
-            }
+            var backups = replaced.Select(x => x.backup).OfType<string>().ToArray();
+            if (backups.Length != 0)
+                SMAP_WPF.Updates.ProgramBackup.Retain(root, Path.Combine(staging, "old"), backups);
         }
         catch (Exception original)
         {

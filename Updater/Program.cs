@@ -44,7 +44,11 @@ try
     string confirmation = Path.Combine(recoveryPath, "launch-" + launchNonce + ".ready");
     for (int i = 0; i < 1200; i++)
     {
-        if (File.Exists(confirmation) && File.ReadAllText(confirmation) == manifest.ReleaseId.ToString()) return 0;
+        if (File.Exists(confirmation) && File.ReadAllText(confirmation) == manifest.ReleaseId.ToString())
+        {
+            UpdateTransaction.CompleteLaunch(root, confirmation, UpdateTrust.Keys);
+            return 0;
+        }
         if (started.HasExited)
         {
             // The just-launched application exited before readiness. No running application is terminated.
@@ -63,9 +67,11 @@ try
 catch (Exception error)
 {
     // Keep the transaction and old program intact. Do not restart unknown or partially recovered files.
-    string folder = root == null ? Path.Combine(Path.GetTempPath(), "SMAP", "update-errors") : UpdateTransaction.RecoveryDirectory(root);
+    string folder = root == null ? Path.Combine(Path.GetTempPath(), "SMAP", "update-errors") : root;
     Directory.CreateDirectory(folder);
-    File.WriteAllText(Path.Combine(folder, "last-install-error.json"), JsonSerializer.Serialize(new { root, error = error.GetType().Name, message = error.Message }));
+    string errorPath = Path.Combine(folder, ".smap-last-install-error.json");
+    UpdateFormat.RejectLinks(errorPath);
+    File.WriteAllText(errorPath, JsonSerializer.Serialize(new { root, error = error.GetType().Name, message = error.Message }));
     if (root != null)
     {
         string journalPath = Path.Combine(UpdateTransaction.RecoveryDirectory(root), "journal.json");

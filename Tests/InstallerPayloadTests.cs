@@ -69,9 +69,38 @@ public sealed class InstallerPayloadTests
         try
         {
             Assert.Throws<AggregateException>(()=>InstallPayload.Extract(zip,target,(_,_)=>{locked=File.Open(exe,FileMode.Open,FileAccess.Read,FileShare.None);throw new IOException("Synthetic locked replacement");}));
-            string recovery=Directory.GetDirectories(dir.DirectoryPath,".smap-install-*").Single();Assert.Equal("old-code",File.ReadAllText(Path.Combine(recovery,"old","SMAP.exe")));
+            string recovery=Directory.GetDirectories(target,".smap-install-*").Single();Assert.Equal("old-code",File.ReadAllText(Path.Combine(recovery,"old","SMAP.exe")));
         }
         finally { locked?.Dispose(); }
+    }
+
+    [Fact]
+    public void UpgradeRetainsOnlyThePreviousProgramInsideInstallation()
+    {
+        using var dir = new TestProject();
+        string target = dir.PathFor("app"), backup = Path.Combine(target, ".smap-backup");
+        foreach (string version in new[] { "first", "second", "third" })
+        {
+            using var zip = Payload(("SMAP.exe", version), ("songs/user.txt", "music"));
+            InstallPayload.Extract(zip, target);
+            if (version == "first") Assert.False(Directory.Exists(backup));
+        }
+        Assert.Equal("second", File.ReadAllText(Path.Combine(backup, "SMAP.exe")));
+        Assert.False(Directory.Exists(Path.Combine(backup, "songs")));
+        Assert.Empty(Directory.GetDirectories(dir.DirectoryPath, ".smap-*"));
+        Assert.Single(Directory.GetDirectories(target, ".smap-*"));
+        using (var gate = File.Open(Path.Combine(target, ".smap-update.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Assert.Throws<IOException>(() => SMAP_WPF.Updates.ProgramBackup.Delete(target));
+        string unknown = Path.Combine(backup, "user.smap");
+        File.WriteAllText(unknown, "private");
+        Assert.Throws<IOException>(() => SMAP_WPF.Updates.ProgramBackup.Delete(target));
+        Assert.Equal("private", File.ReadAllText(unknown));
+        Assert.Equal("second", File.ReadAllText(Path.Combine(backup, "SMAP.exe")));
+        File.Delete(unknown);
+        SMAP_WPF.Updates.ProgramBackup.Delete(target);
+        Assert.False(Directory.Exists(backup));
+        Assert.Equal("music", File.ReadAllText(Path.Combine(target, "songs", "user.txt")));
+        Assert.Equal("third", File.ReadAllText(Path.Combine(target, "SMAP.exe")));
     }
 
     [Fact]

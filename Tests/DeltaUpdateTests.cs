@@ -66,6 +66,52 @@ public sealed class DeltaUpdateTests
         Assert.Empty(plan.ChangedFiles); Assert.Equal(0, plan.DownloadBytes); Assert.Equal(m.Files.Sum(x => x.Size), plan.ReusedBytes);
     }
     [Fact]
+    public void BackupRotatesOnlyAfterConfirmedLaunchAndSurvivesFailedUpdate()
+    {
+        using var f = new Fixture();
+        string exe = Path.Combine(f.Root, "SMAP.exe"), recovery = UpdateTransaction.RecoveryDirectory(f.Root);
+        string backup = Path.Combine(f.Root, ".smap-backup");
+        Assert.Equal(Path.Combine(f.Root, ".smap-recovery"), recovery);
+        void Apply(string version, bool fail = false)
+        {
+            File.WriteAllText(Path.Combine(f.Source, "SMAP.exe"), version);
+            var m = UpdateBuilder.Build(f.Source, f.Packs, "alpha", version);
+            UpdateTransaction.Apply(f.Root, f.Source, f.Signed(m), f.Keys, "alpha", m.Tag,
+                fail ? _ => throw new IOException("interrupted") : null);
+        }
+        void Confirm(string version)
+        {
+            string nonce = Guid.NewGuid().ToString("N");
+            UpdateHealth.Confirm(f.Root, version, nonce, f.Keys);
+            UpdateTransaction.CompleteLaunch(f.Root, Path.Combine(recovery, $"launch-{nonce}.ready"), f.Keys);
+            Assert.False(Directory.Exists(recovery));
+        }
+        File.WriteAllText(exe, "first");
+        Apply("3.0.0-alpha.update.2");
+        Assert.False(ProgramBackup.Exists(f.Root));
+        Confirm("3.0.0-alpha.update.2");
+        Assert.Equal("first", File.ReadAllText(Path.Combine(backup, "old-0")));
+        Assert.Throws<IOException>(() => Apply("3.0.0-alpha.update.3", true));
+        Assert.Equal("3.0.0-alpha.update.2", File.ReadAllText(exe));
+        Apply("3.0.0-alpha.update.3");
+        Assert.Equal("first", File.ReadAllText(Path.Combine(backup, "old-0")));
+        Confirm("3.0.0-alpha.update.3");
+        Assert.Equal("3.0.0-alpha.update.2", File.ReadAllText(Path.Combine(backup, "old-0")));
+        Assert.Single(Directory.GetDirectories(f.Root, ".smap-*"));
+        Apply("3.0.0-alpha.update.4");
+        Assert.Throws<IOException>(() => Apply("3.0.0-alpha.update.5"));
+        Assert.Equal("3.0.0-alpha.update.2", File.ReadAllText(Path.Combine(backup, "old-0")));
+        UpdateHealth.Confirm(f.Root, "3.0.0-alpha.update.4", Guid.NewGuid().ToString("N"), f.Keys);
+        Apply("3.0.0-alpha.update.5");
+        Assert.Equal("3.0.0-alpha.update.3", File.ReadAllText(Path.Combine(backup, "old-0")));
+        Confirm("3.0.0-alpha.update.5");
+        Assert.Equal("3.0.0-alpha.update.4", File.ReadAllText(Path.Combine(backup, "old-0")));
+        ProgramBackup.Delete(f.Root);
+        Assert.False(Directory.Exists(backup));
+        Assert.Equal("3.0.0-alpha.update.5", File.ReadAllText(exe));
+    }
+
+    [Fact]
     public void RecoveryIdentityDoesNotDependOnDirectoryTrailingSeparator()
     {
         using var f = new Fixture();
